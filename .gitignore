@@ -1,5 +1,9 @@
 __pycache__/
 *.py[cod]
 
-# Redundant archive; extracted dataset is committed
-data/raw/ORAND-CAR-2014.tar.gz
+# Datasets are downloaded locally; keep reproducible split lists in Git.
+data/*
+!data/.gitkeep
+!data/splits/
+checkpoints/*
+!checkpoints/.gitkeep
