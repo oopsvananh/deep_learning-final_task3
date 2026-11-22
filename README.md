@@ -23,4 +23,12 @@ Bổ sung các thư viện sử dụng trong dự án vào `requirements.txt`, s
 python -m pip install -r requirements.txt
 ```
 
-Hiện tại dự án mới có cấu trúc thư mục, chưa có dữ liệu hoặc mã nguồn huấn luyện.
+## Dataset và preprocessing
+
+Repo bao gồm dataset gốc, dataset đã gộp trong `data/raw/ORAND-CAR-2014-merged/` và danh sách chia tập trong `data/splits/`. Dữ liệu đã giải nén được lưu trực tiếp trong Git để chạy preprocessing sau khi clone và cài thư viện.
+
+```bash
+python src/preprocess.py
+```
+
+File nén `data/raw/ORAND-CAR-2014.tar.gz` được bỏ qua vì repo đã có đầy đủ dữ liệu giải nén. Không cần Git LFS hay tải dataset riêng để chạy preprocessing.

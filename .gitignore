@@ -1,5 +1,5 @@
 __pycache__/
 *.py[cod]
 
-# Local datasets
-data/
+# Redundant archive; extracted dataset is committed
+data/raw/ORAND-CAR-2014.tar.gz
