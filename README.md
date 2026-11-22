@@ -49,7 +49,6 @@ data/splits/      # Danh sách train/val/test được quản lý bằng Git
 scripts/          # Tải và gộp dữ liệu
 src/              # Preprocessing và DataLoader
 notebooks/        # EDA, thử nghiệm
-results/          # Kết quả, biểu đồ
 checkpoints/      # Model weights trên máy (Git ignore)
 requirements.txt  # Các thư viện Python
 ```
