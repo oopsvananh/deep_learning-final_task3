@@ -1,54 +1,64 @@
-﻿# Deep Learning — Final Task 3
+# Deep Learning — Final Task 3
 
-Nhận dạng chuỗi chữ số viết tay với dataset ORAND-CAR-2014.
+Nhận dạng chuỗi chữ số viết tay với **DIDA — 12k digit strings**.
 
-## Cài đặt và chạy sau khi clone
+## Dữ liệu
 
-Dùng Python 3.11 trở lên (khuyến nghị Python 3.12). Chạy từ thư mục gốc repo:
+Tải bản 12.000 ảnh chuỗi số và nhãn từ [DIDA chính thức](https://didadataset.github.io/DIDA/) hoặc [Kaggle được tác giả dẫn tới](https://www.kaggle.com/datasets/ayavariabdi/didadataset), rồi đặt tại:
+
+```text
+data/raw/
+├── DIDA_12000_String_Digit_Images/
+│   └── DIDA_1/
+│       ├── 1.jpg
+│       └── ...
+└── DIDA_12000_String_Digit_Labels.csv
+```
+
+CSV không có header: mỗi dòng là `image_id,label`. Nhãn được đọc dưới dạng chuỗi. Chọn bản **12k có nhãn**; các bản chuỗi số 30k và 58k được trang chính thức ghi là không có nhãn.
+
+Khi sử dụng dữ liệu, trích dẫn công trình DIGITNET/DIDA theo hướng dẫn trên trang chính thức và kiểm tra điều kiện sử dụng của bản tải. Dữ liệu ảnh, báo cáo xử lý và checkpoint được giữ trên máy, không đưa vào Git.
+
+## Khám phá dữ liệu
 
 ```bash
 python -m pip install -r requirements.txt
-python scripts/download_data.py
-python scripts/merge_orand.py
+```
+
+Mở [`notebooks/eda_dida.ipynb`](notebooks/eda_dida.ipynb) trong môi trường Jupyter/VS Code có Python kernel, rồi chạy từ trên xuống. Nếu chưa có môi trường notebook, có thể cài `jupyterlab` và `ipykernel`.
+
+Notebook kiểm tra ảnh–nhãn, ảnh lỗi và trùng pixel, thống kê độ dài/chữ số/kích thước và hiển thị ảnh mẫu. Cùng nhãn không đồng nghĩa cùng ảnh; kiểm tra trùng pixel chưa loại trừ các ảnh cùng nguồn nhưng khác crop hoặc cách nén. Quét toàn bộ ảnh có thể mất vài phút. Notebook không sửa dữ liệu gốc và không tạo split.
+
+## Preprocessing và DataLoader
+
+Chạy từ thư mục dự án:
+
+```bash
 python src/preprocess.py
 ```
 
-- `download_data.py` tải file nén khoảng 204 MB từ Orand, kiểm tra SHA-256 và giải nén vào `data/raw/ORAND-CAR-2014/`. Nếu đã có file nén, script kiểm tra và dùng lại; dữ liệu đã giải nén được kiểm tra mà không ghi đè.
-- `merge_orand.py` tạo `data/raw/ORAND-CAR-2014-merged/`, gồm ảnh, nhãn và manifest phục vụ preprocess. Chỉ chạy bước này một lần; bỏ qua nếu thư mục merged đã được tạo thành công trước đó. Script từ chối ghi đè thư mục có sẵn.
-- `preprocess.py` giữ nguyên logic hiện tại: loại ảnh trùng, tạo lại danh sách train/val/test, tạo DataLoader và in thông tin một batch cho mỗi tập.
+Trên máy hiện tại, môi trường `.venv` được dùng để kiểm tra với PyTorch CPU. Có thể chạy trực tiếp bằng PowerShell:
 
-Không cần Git LFS. Ảnh dataset, file nén, dữ liệu xử lý và checkpoint được giữ trên máy, không đưa vào Git. `data/splits/` được đưa vào Git để mọi người dùng cùng cách chia tập.
-
-## Tải dữ liệu thủ công hoặc dùng file có sẵn
-
-Nguồn: [trang dataset chính thức của Orand](https://www.orand.cl/icfhr2014-hdsr/), [file nén](https://www.orand.cl/orand_car/ORAND-CAR-2014.tar.gz), [checksum chính thức](https://www.orand.cl/orand_car/SHA256SUM).
-
-Nếu mạng lỗi, có thể tải bằng trình duyệt rồi dùng:
-
-```bash
-python scripts/download_data.py --archive "duong/dan/ORAND-CAR-2014.tar.gz"
+```powershell
+.\.venv\Scripts\python.exe -X utf8 src/preprocess.py
 ```
 
-Script chỉ chấp nhận bản dataset có SHA-256:
+Chương trình đọc CSV DIDA, kiểm tra ảnh và loại bản trùng hoàn toàn theo pixel trước khi chia train/val/test 70/15/15, phân tầng theo độ dài nhãn với seed 42. Không cần manifest hoặc pHash. Mỗi lần chạy sẽ ghi lại `data/splits/train.txt`, `val.txt`, `test.txt` từ nhãn CSV hiện tại. Nhãn ảnh `5419` trong bản dữ liệu cục bộ đã được sửa từ `1814` sang `1815`.
 
-```text
-7c4b3d9e820bbcdfd291f5679b74013bd055b4f771dc64ebd8b8ce599ff4a61a
-```
+DataLoader chuyển grayscale, resize cao 64 giữ tỷ lệ, đưa pixel về [0, 1] và padding nền trắng theo batch. Chữ số 0–9 được mã hóa thành 1–10, blank CTC là 0. Augmentation nhẹ và xáo trộn chỉ áp dụng cho train. Cuối chương trình in một batch mỗi tập để kiểm tra.
 
-Dataset được phát hành theo CC BY-NC-ND 4.0. Giấy phép và hướng dẫn trích dẫn gốc nằm trong dữ liệu tải về. Khi sử dụng, trích dẫn bài *ICFHR 2014 Competition on Handwritten Digit String Recognition in Challenging Datasets (HDSRC 2014)* theo hướng dẫn của Orand.
+Đây là cách chia baseline theo ảnh, chưa bảo đảm độc lập người viết/tài liệu nguồn. Không loại ảnh chỉ vì cùng nhãn; nếu xác nhận có ảnh cùng nguồn cần giữ chúng trong cùng một tập.
 
-## Chia tập và tái lập kết quả
-
-Repo lưu `data/splits/train.txt`, `val.txt`, `test.txt` làm bộ chia tập tham chiếu. Mã `src/preprocess.py` không được thay đổi: khi chạy, chương trình loại ảnh trùng theo pixel hash, chia train/val/test theo tỷ lệ 70/15/15 với `SEED=42`, rồi ghi lại các file split. Kết quả tạo lại có thể phụ thuộc phiên bản thư viện; kiểm tra `git diff -- data/splits` để so sánh với bộ chia tập đã commit.
+Các script tải và gộp ORAND cũ đã được loại bỏ. Không cần bước gộp CAR-A/CAR-B cho DIDA.
 
 ## Cấu trúc dự án
 
 ```text
-data/raw/         # Dataset tải và chuẩn bị trên máy (Git ignore)
-data/splits/      # Danh sách train/val/test được quản lý bằng Git
-scripts/          # Tải và gộp dữ liệu
-src/              # Preprocessing và DataLoader
-notebooks/        # EDA, thử nghiệm
+data/raw/         # DIDA tải trên máy (Git ignore)
+data/processed/   # Báo cáo kiểm tra cục bộ (Git ignore)
+data/splits/      # Split DIDA train/val/test
+src/              # Preprocessing và DataLoader hiện tại
+notebooks/        # EDA DIDA
 checkpoints/      # Model weights trên máy (Git ignore)
-requirements.txt  # Các thư viện Python
+requirements.txt  # Thư viện Python
 ```
