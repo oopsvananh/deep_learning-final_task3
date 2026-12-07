@@ -2,9 +2,13 @@ __pycache__/
 .venv/
 *.py[cod]
 
-# Datasets are downloaded locally; keep reproducible split lists in Git.
+# Share the SNR source images and split lists; keep generated data local.
 data/*
 !data/.gitkeep
+!data/SNR_DATASET.md
 !data/splits/
+!data/raw/
+data/raw/*
+!data/raw/SNRdataset/
 checkpoints/*
 !checkpoints/.gitkeep
